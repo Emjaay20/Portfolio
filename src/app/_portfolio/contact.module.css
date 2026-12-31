@@ -107,7 +107,7 @@
   line-height: 1.5;
 }
 .choices svg:first-child {
-  color: var(--accent);
+  color: var(--muted);
 }
 .choices svg:last-child {
   color: var(--accent);

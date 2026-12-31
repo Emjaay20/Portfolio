@@ -84,7 +84,7 @@
   background: var(--soft);
 }
 .index button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--signal) 8%, var(--paper));
+  background: var(--soft);
   box-shadow: inset 3px 0 var(--signal);
 }
 .index button[aria-pressed="true"] :is(strong, svg, span:last-child),
@@ -104,7 +104,7 @@
   color: var(--body);
 }
 .byline {
-  color: var(--accent);
+  color: var(--muted);
   margin: 3px 0 12px;
 }
 .topic {
