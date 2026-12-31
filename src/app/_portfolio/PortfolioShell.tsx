@@ -12,6 +12,13 @@ export function useContactModal() {
 
 const nav = ["About", "Products", "Projects", "Writing"];
 
+// Keep the server and the visitor on the same calendar year around midnight.
+const abujaYear = new Intl.DateTimeFormat("en-GB", { year: "numeric", timeZone: "Africa/Lagos" });
+
+export function AbujaYear() {
+  return abujaYear.format(new Date());
+}
+
 export function AbujaTime() {
   const [time, setTime] = useState("");
   useEffect(() => {

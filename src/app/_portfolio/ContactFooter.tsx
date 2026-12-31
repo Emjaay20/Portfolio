@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { Arrow, Mark, useContactModal, AbujaTime } from "./PortfolioShell";
+import { Arrow, Mark, useContactModal, AbujaTime, AbujaYear } from "./PortfolioShell";
 import { github } from "./work";
 import { linkedin, type ContactTopic } from "./contact";
 import c from "./contact.module.css";
@@ -107,7 +107,7 @@ export default function ContactFooter({ about }: { about?: string }) {
       </section>
       <footer className={c.footer}>
         <span className={c.credit}>
-          <Mark /> © {new Date().getFullYear()} Yusuf Saka
+          <Mark /> © <AbujaYear /> Yusuf Saka
         </span>
         <div>
           <a href={linkedin} target="_blank" rel="noopener noreferrer">

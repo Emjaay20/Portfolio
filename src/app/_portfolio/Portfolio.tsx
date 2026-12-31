@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { github, products, type Product } from "./work";
 import Stack from "./Stack";
 import StoreAssistants from "./StoreAssistants";
-import PortfolioShell, { Arrow, AbujaTime } from "./PortfolioShell";
+import PortfolioShell, { Arrow, AbujaTime, AbujaYear } from "./PortfolioShell";
 import ContactFooter from "./ContactFooter";
 import { EngineeringNotes } from "./EngineeringNotes";
 import { noteFor, noteUrl } from "./notes";
@@ -240,7 +240,7 @@ export default function Portfolio({ initialProject }: { initialProject?: string 
               <small>01</small>Live products
             </h2>
             <span className={s.mono}>
-              Selected work <span className={s.dash} /> {new Date().getFullYear()}
+              Selected work <span className={s.dash} /> <AbujaYear />
             </span>
           </div>
           <div className={s.cards}>
