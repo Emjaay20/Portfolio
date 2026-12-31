@@ -1,67 +1,153 @@
-import { db } from '@/lib/db';
-import { blogPosts } from '@/lib/schema';
-import { desc, eq } from 'drizzle-orm';
-import Link from 'next/link';
+import Image from "next/image";
+import Link from "next/link";
+import { db } from "@/lib/db";
+import { blogPosts } from "@/lib/schema";
+import { desc, eq } from "drizzle-orm";
+import PortfolioShell from "@/app/_portfolio/PortfolioShell";
+import { notes, noteUrl, relatedWork } from "@/app/_portfolio/notes";
+import BlogContactCta from "./BlogContactCta";
+import b from "./blog.module.css";
+
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Writing & Engineering Notes — Yusuf Saka",
+  description:
+    "Architecture write-ups, postmortems, and technical notes on cloud platforms, AI systems, and software engineering.",
+};
+
+function estimateReadingMinutes(text: string) {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 220));
+}
 
 export default async function BlogPage() {
-    const posts = await db.select().from(blogPosts).where(eq(blogPosts.published, true)).orderBy(desc(blogPosts.createdAt));
+  const posts = await db
+    .select()
+    .from(blogPosts)
+    .where(eq(blogPosts.published, true))
+    .orderBy(desc(blogPosts.createdAt));
 
-    return (
-        <div className="container mx-auto px-4 py-16 md:py-24 animate-fade-in-up">
-            <div className="max-w-6xl mx-auto">
-                <header className="mb-16">
-                    <h1 className="text-4xl md:text-6xl font-bold mb-6 tracking-tight">Writing</h1>
-                    <p className="text-xl text-gray-600 leading-relaxed">
-                        Thoughts on software architecture, design patterns, and building specific products.
-                    </p>
-                </header>
+  return (
+    <PortfolioShell reader>
+      <div className={b.page}>
+        <Link href="/" className={b.back}>
+          ← Back to portfolio
+        </Link>
 
-                <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-                    {posts.map((post) => (
-                        <article key={post.slug} className="group cursor-pointer">
-                            <Link href={`/blog/${post.slug}`} className="flex flex-col h-full bg-white border rounded-2xl p-6 hover:shadow-lg transition-all duration-300 hover:border-black/20">
-                                <span className="text-sm text-gray-400 mb-2 block">
-                                    {new Date(post.createdAt!).toLocaleDateString('en-US', {
-                                        month: 'long',
-                                        day: 'numeric',
-                                        year: 'numeric'
-                                    })}
-                                </span>
-                                {post.imageUrl && (
-                                    <div className="mb-4 rounded-lg overflow-hidden h-48 border">
-                                        <img
-                                            src={post.imageUrl}
-                                            alt={post.title}
-                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                        />
-                                    </div>
-                                )}
-                                <h2 className="text-2xl font-bold mb-3 group-hover:text-blue-600 transition-colors">
-                                    {post.title}
-                                </h2>
-                                {post.excerpt && (
-                                    <p className="text-gray-600 leading-relaxed text-lg mb-4">
-                                        {post.excerpt}
-                                    </p>
-                                )}
-                                <div className="mt-auto text-sm font-medium text-black group-hover:underline flex items-center">
-                                    Read Article
-                                    <svg className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                                        <polyline points="12 5 19 12 12 19"></polyline>
-                                    </svg>
-                                </div>
-                            </Link>
-                        </article>
-                    ))}
+        <header className={b.hero}>
+          <div className={b.eyebrow}>
+            <i />
+            Writing &amp; engineering notes
+          </div>
+          <h1>
+            How I make <em>engineering decisions.</em>
+          </h1>
+          <p>
+            Why I keep the old site running during a deployment, when I trust a cached answer and what I
+            missed in a computer vision benchmark.
+          </p>
+        </header>
 
-                    {posts.length === 0 && (
-                        <div className="py-20 text-center border-t border-b">
-                            <p className="text-gray-500 italic">No articles published yet.</p>
-                        </div>
+        <section className={b.block} aria-labelledby="notes-heading">
+          <div className={b.blockHead}>
+            <h2 id="notes-heading">
+              <small>01</small>Interactive project notes
+            </h2>
+            <span>{notes.length} notes</span>
+          </div>
+
+          <div className={b.notesGrid}>
+            {notes.map((note) => {
+              const work = relatedWork(note);
+              return (
+                <article key={note.slug} className={b.noteCard}>
+                  <div className={b.noteMeta}>
+                    <b>{work.name}</b>
+                    <span aria-hidden="true">/</span>
+                    <span>{note.category}</span>
+                  </div>
+                  <h3>
+                    <Link href={noteUrl(note)}>{note.title}</Link>
+                  </h3>
+                  <p>{note.intro}</p>
+                  <div className={b.noteFooter}>
+                    <Link href={noteUrl(note)}>
+                      Read note <span aria-hidden="true">→</span>
+                    </Link>
+                    <Link href={work.url} className={b.noteProjectLink}>
+                      View project ↗
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className={b.block} aria-labelledby="articles-heading">
+          <div className={b.blockHead}>
+            <h2 id="articles-heading">
+              <small>02</small>Published articles
+            </h2>
+            <span>
+              {posts.length} {posts.length === 1 ? "article" : "articles"}
+            </span>
+          </div>
+
+          {posts.length > 0 ? (
+            <div className={b.articleList}>
+              {posts.map((post) => {
+                const dateLabel = post.createdAt
+                  ? new Date(post.createdAt).toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })
+                  : "";
+                const mins = estimateReadingMinutes(post.content || "");
+                return (
+                  <article
+                    key={post.slug}
+                    className={`${b.articleRow} ${post.imageUrl ? "" : b.articleRowNoImage}`}
+                  >
+                    <div className={b.articleBody}>
+                      <div className={b.articleMeta}>
+                        {dateLabel && <b>{dateLabel}</b>}
+                        <span aria-hidden="true">·</span>
+                        <span>{mins} min read</span>
+                      </div>
+                      <h3>
+                        <Link href={`/blog/${post.slug}`}>{post.title}</Link>
+                      </h3>
+                      {post.excerpt && <p>{post.excerpt}</p>}
+                      <Link href={`/blog/${post.slug}`} className={b.readMore}>
+                        Read article <span aria-hidden="true">→</span>
+                      </Link>
+                    </div>
+
+                    {post.imageUrl && (
+                      <Link
+                        href={`/blog/${post.slug}`}
+                        className={b.articleThumb}
+                        aria-label={`Read ${post.title}`}
+                      >
+                        <Image src={post.imageUrl} alt="" unoptimized width={1280} height={720} />
+                      </Link>
                     )}
-                </div>
+                  </article>
+                );
+              })}
             </div>
-        </div>
-    );
+          ) : (
+            <div className={b.emptyState}>No published articles yet.</div>
+          )}
+        </section>
+        <Link href="/case-studies" className={b.back}>
+          Browse case studies →
+        </Link>
+      </div>
+      <BlogContactCta />
+    </PortfolioShell>
+  );
 }

@@ -1,88 +1,101 @@
-'use server';
+"use server";
 
-import { db } from '@/lib/db';
-import { contacts } from '@/lib/schema';
-import { Resend } from 'resend';
-import { headers } from 'next/headers';
-import { and, eq, gt } from 'drizzle-orm';
+import { db } from "@/lib/db";
+import { contacts } from "@/lib/schema";
+import { logEvent } from "@/lib/analytics";
+import { Resend } from "resend";
+import { headers } from "next/headers";
+import { and, eq, gt } from "drizzle-orm";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const sender = "Yusuf Saka <portfolio@yusufsaka.dev>";
 
-export async function submitContact(
-    prevState: { success: boolean; error?: string },
-    formData: FormData
-) {
+function field(data: FormData, key: string) {
+  const value = data.get(key);
+  return typeof value === "string" ? value.trim() : "";
+}
+
+export async function submitContact(_prevState: { success: boolean; error?: string }, formData: FormData) {
+  if (formData.get("_gotcha")) return { success: true };
+
+  const name = field(formData, "name").replace(/[\r\n]+/g, " ") || "Anonymous";
+  const email = field(formData, "email");
+  const message = field(formData, "message");
+  const owner = process.env.CONTACT_EMAIL?.trim();
+
+  if (!/^[^\s,;<>@]+@[^\s,;<>@]+\.[^\s,;<>@]+$/.test(email) || email.length > 254 || !message) {
+    return { success: false, error: "Please enter a valid email address and a message." };
+  }
+  if (name.length > 100 || message.length > 12000) {
+    return {
+      success: false,
+      error: "Please use at most 100 characters for your name and 12,000 for your message.",
+    };
+  }
+  if (!process.env.RESEND_API_KEY || !owner) {
+    console.error("Portfolio contact email is not configured.");
+    return { success: false, error: "Email is temporarily unavailable. Please try again later." };
+  }
+
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  let contactId: number;
+  try {
+    const [recent] = await db
+      .select({ id: contacts.id })
+      .from(contacts)
+      .where(and(eq(contacts.ipAddress, ip), gt(contacts.createdAt, new Date(Date.now() - 60_000))))
+      .limit(1);
+    if (recent) return { success: false, error: "Please wait a minute before sending another message." };
+
+    const [saved] = await db
+      .insert(contacts)
+      .values({ name, email, message, ipAddress: ip })
+      .returning({ id: contacts.id });
+    contactId = saved.id;
+  } catch {
+    return { success: false, error: "Your message couldn’t be saved. Please try again." };
+  }
+
+  const resend = new Resend(process.env.RESEND_API_KEY);
+  try {
+    const { data, error } = await resend.emails.send(
+      {
+        from: sender,
+        to: owner,
+        replyTo: email,
+        subject: `New portfolio message from ${name}`,
+        text: `From ${name} <${email}>\n\n${message}`,
+      },
+      { idempotencyKey: `portfolio-contact-${contactId}` },
+    );
+    if (error || !data?.id) throw new Error(error?.name ?? "Missing email ID");
+  } catch (error) {
+    console.error(
+      "Portfolio notification failed",
+      contactId,
+      error instanceof Error ? error.message : "unknown",
+    );
+    return {
+      success: false,
+      error:
+        "Your message was saved, but the email notification failed. You can also reach me on LinkedIn.",
+    };
+  }
+
+  // The visitor receipt is optional and must never invalidate an accepted notification.
+  if (email.toLowerCase() !== owner.toLowerCase()) {
     try {
-        const name = (formData.get('name') as string) || 'Anonymous';
-        const email = formData.get('email') as string;
-        const message = formData.get('message') as string;
-
-        const ip = (await headers()).get('x-forwarded-for') || 'unknown';
-        const honeypot = formData.get('_gotcha');
-
-        if (honeypot) {
-            // calculated delay to trick bots
-            await new Promise((resolve) => setTimeout(resolve, 1000));
-            return { success: true };
-        }
-
-        if (!email || !message) {
-            return { success: false, error: 'Email and message are required.' };
-        }
-
-        // Rate limiting: 1 submission per minute
-        const oneMinuteAgo = new Date(Date.now() - 60 * 1000);
-        const recentSubmissions = await db
-            .select()
-            .from(contacts)
-            .where(
-                and(
-                    eq(contacts.ipAddress, ip),
-                    gt(contacts.createdAt, oneMinuteAgo)
-                )
-            );
-
-        if (recentSubmissions.length > 0) {
-            return { success: false, error: 'You are doing that too much. Please try again later.' };
-        }
-
-        await db.insert(contacts).values({
-            name,
-            email,
-            message,
-            ipAddress: ip,
-        });
-
-        // 2️⃣ Email YOU
-        await resend.emails.send({
-            from: 'Portfolio <onboarding@resend.dev>',
-            to: process.env.CONTACT_EMAIL!,
-            subject: `New Portfolio Message from ${name}`,
-            html: `
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Message:</strong></p>
-        <p>${message}</p>
-      `,
-        });
-
-        // 3️⃣ Auto-reply to sender
-        await resend.emails.send({
-            from: 'Yusuf Saka <onboarding@resend.dev>',
-            to: email,
-            subject: 'Thanks for reaching out',
-            html: `
-        <p>Hi ${name},</p>
-        <p>Thanks for reaching out. I’ve received your message and I’ll get back to you shortly.</p>
-        <p>— Yusuf</p>
-      `,
-        });
-
-        const { logEvent } = await import('@/lib/analytics');
-        await logEvent('contact_submit', '/contact');
-
-        return { success: true };
-    } catch (error) {
-        return { success: false, error: 'Something went wrong. Please try again.' };
+      const { error } = await resend.emails.send({
+        from: sender,
+        to: email,
+        subject: "Thanks for reaching out",
+        text: "Thanks for reaching out. I’ve received your message and I’ll get back to you shortly.\n\n— Yusuf",
+      });
+      if (error) console.warn("Portfolio receipt failed", contactId, error.name);
+    } catch {
+      console.warn("Portfolio receipt failed", contactId);
     }
+  }
+
+  await logEvent("contact_submit", "/contact");
+  return { success: true };
 }

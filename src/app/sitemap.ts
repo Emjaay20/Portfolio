@@ -2,9 +2,13 @@ import { MetadataRoute } from 'next';
 import { db } from '@/lib/db';
 import { blogPosts, caseStudies } from '@/lib/schema';
 import { eq } from 'drizzle-orm';
+import { notes, noteUrl } from './_portfolio/notes';
+
+// Keep drafts out of the sitemap as soon as they are unpublished.
+export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://yusufsaka.com';
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://yusufsaka.dev';
 
     const posts = await db
         .select()
@@ -34,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         {
             url: baseUrl,
             lastModified: new Date(),
-            changeFrequency: 'yearly',
+            changeFrequency: 'monthly',
             priority: 1,
         },
         {
@@ -49,12 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             changeFrequency: 'monthly',
             priority: 0.8,
         },
-        {
-            url: `${baseUrl}/contact`,
-            lastModified: new Date(),
-            changeFrequency: 'yearly',
-            priority: 0.5,
-        },
+        ...notes.map(note => ({ url: baseUrl + noteUrl(note), priority: 0.8 })),
         ...postUrls,
         ...caseUrls,
     ];

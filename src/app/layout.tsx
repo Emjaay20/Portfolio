@@ -7,27 +7,16 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: "Yusuf Saka — Product Engineer · Software Architect · Systems Researcher",
-  description:
-    "Designing and building product-grade systems with engineering rigor and research depth.",
+  metadataBase: new URL("https://yusufsaka.dev"),
+  title: "Yusuf Saka — Software Engineer in Abuja",
+  description: "Cloud platforms, AI assistants, commerce and engineering research by Yusuf Saka.",
 };
 
-import ConditionalHeader from "@/components/ConditionalHeader";
-import ConditionalFooter from "@/components/ConditionalFooter";
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={inter.variable}>
-      <body className="bg-swiss-bg text-swiss-charcoal selection:bg-international-orange selection:text-white min-h-screen flex flex-col">
-        <ConditionalHeader />
-        <main className="flex-1 w-full">
-          {children}
-        </main>
-        <ConditionalFooter />
+      <body className="bg-swiss-bg text-swiss-charcoal min-h-screen flex flex-col">
+        <main className="flex-1 w-full">{children}</main>
       </body>
     </html>
   );
