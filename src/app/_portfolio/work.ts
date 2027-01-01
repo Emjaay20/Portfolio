@@ -1,5 +1,5 @@
 export const github = "https://github.com/Emjaay20";
-const nexusDomain = "nexus-integration.vercel.app";
+export const nexusDomain = "nexus-integration.aetherhost.app";
 
 export type Product = {
   name: string;

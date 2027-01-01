@@ -15,17 +15,12 @@ import s from "./portfolio.module.css";
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
 
-const nexus = products.find((product) => product.repo === "Nexus-Integration")!;
 const host = products.find((product) => product.repo === "AetherHost")!;
 
 function SiteLink({ product }: { product: Product }) {
   return (
-    <a
-      href={"https://" + product.domain}
-      className={product === nexus ? s.demoLink : undefined}
-      {...external}
-    >
-      {product === nexus ? "Open Nexus demo" : product.domain} <Arrow />
+    <a href={"https://" + product.domain} {...external}>
+      {product.domain} <Arrow />
     </a>
   );
 }

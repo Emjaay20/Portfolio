@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { nexusDomain } from "./src/app/_portfolio/work";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
@@ -7,7 +8,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/preview", destination: "/", permanent: false },
       { source: "/preview/notes/:slug", destination: "/notes/:slug", permanent: false },
-      { source: "/preview/nexus", destination: "https://nexus-integration.vercel.app/", permanent: false },
+      { source: "/preview/nexus", destination: `https://${nexusDomain}/`, permanent: false },
     ];
   },
 };

@@ -957,16 +957,13 @@
   color: var(--body);
   overflow-wrap: anywhere;
 }
-.hosted a:not(.demoLink):before {
+.hosted a:before {
   content: "";
   width: 6px;
   height: 6px;
   flex-shrink: 0;
   background: var(--status);
   border-radius: 50%;
-}
-.hosted .demoLink {
-  color: var(--accent);
 }
 .hosted a svg {
   width: 13px;
