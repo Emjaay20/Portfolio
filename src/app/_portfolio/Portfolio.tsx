@@ -189,30 +189,24 @@ export default function Portfolio({ initialProject }: { initialProject?: string 
           <div className={s.copy}>
             <div className={s.mono}>
               <i />
-              Yusuf Saka <b /> <AbujaTime />
+              <AbujaTime />
             </div>
             <div className={s.heroTitle}>
-              <h1>Hi, I’m Yusuf. I engineer products.</h1>
+              <h1>Hi, I’m Yusuf Saka.</h1>
               <RoleTypewriter />
             </div>
             <p>
-              I’m based in Abuja, Nigeria. I earned a{" "}
-              <strong>master’s degree with distinction in Computer Engineering</strong>, specialising in
-              Software Engineering. I design cloud infrastructure and build products in TypeScript, Go,
-              Rust and Python.
+              Computer Engineer (<strong>M.Eng. Distinction, 4.84/5.0</strong>) working across
+              full-stack engineering, WordPress, and Linux infrastructure in PHP, Python, TypeScript,
+              Rust, and Go.
             </p>
             <p>
-              I built{" "}
+              I independently built and run{" "}
               <button type="button" onClick={() => select(host)} aria-haspopup="dialog">
                 AetherHost
               </button>{" "}
-              to update client sites without interrupting visitors. My work spans container
-              orchestration, multi-tenant backends and online stores, where I’ve built{" "}
-              <a href="#store-assistants">AI assistants</a> that answer questions using live product
-              catalogues.
-            </p>
-            <p>
-              <a href="#deployment-demo">Watch the demo</a> to see what happens when an update fails.
+              (Linux, Nginx, PHP-FPM, MariaDB, and automated rollouts) alongside{" "}
+              <a href="#store-assistants">AI store assistants</a> backed by live catalogues.
             </p>
             <div className={s.actions}>
               <a href="#products" className={s.primary}>

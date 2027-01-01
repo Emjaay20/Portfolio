@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import s from "./portfolio.module.css";
 
 const ROLES = [
-  "Systems Engineer.",
   "Software Engineer.",
+  "Systems Engineer.",
   "Computer Engineer.",
   "Software Architect.",
 ] as const;

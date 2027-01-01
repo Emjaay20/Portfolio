@@ -163,7 +163,7 @@ export default function Stack({ openCase }: { openCase: () => void }) {
       : "Visitors now see the new page. The site stayed open the whole time."
     : step !== null
       ? stages[step].text
-      : "AetherHost tests a copy before switching visitors over. Try both outcomes.";
+      : "AetherHost keeps visitors on the working version.";
 
   return (
     <figure
@@ -218,7 +218,7 @@ export default function Stack({ openCase }: { openCase: () => void }) {
                   : "Update complete."
                 : step !== null
                   ? stages[step].label
-                  : "How do I update a site without taking it offline?"}
+                  : "What if an update fails?"}
             </strong>
             <p>{message}</p>
           </div>

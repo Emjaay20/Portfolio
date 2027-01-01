@@ -347,10 +347,13 @@
   font-weight: 450;
 }
 .copy p {
-  max-width: 540px;
+  max-width: 52ch;
   font-size: clamp(15px, 1.15vw, 16.5px);
   line-height: 1.62;
   color: var(--body);
+}
+.copy p + p {
+  margin-top: 14px;
 }
 .actions {
   flex-wrap: wrap;
@@ -516,9 +519,6 @@
   font-weight: 650;
 }
 
-.copy p + p {
-  margin-top: 13px;
-}
 .copy strong {
   color: var(--ink);
   font-weight: 550;
@@ -1457,8 +1457,7 @@
   }
   .copy p {
     max-width: 53ch;
-    text-align: justify;
-    hyphens: auto;
+    text-align: left;
   }
   .figure {
     max-width: 530px;
